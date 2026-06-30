@@ -1,6 +1,6 @@
 import React from 'react';
 
-const Dropdown = ({ label, name, onChange, required = false, options = [] }) => {
+const Dropdown = ({ label, name, value, onChange, required = false, options = [] }) => {
     return (
         <div className="mb-5">
             {label && (
@@ -17,6 +17,7 @@ const Dropdown = ({ label, name, onChange, required = false, options = [] }) => 
                 name={name}
                 onChange={onChange}
                 required={required}
+                value={value}
                 className="
                     w-full px-4 py-3
                     rounded

@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react'
 import useForm from '../../hooks/useForm'
 import { useAuth } from '../../context/AuthContext'
 import API from '../../services/api'
-
+import DefaultInput from '../../component/Form/DefaultInput'
+import TextAreaInput from '../../component/Form/TextAreaInput'
+import Dropdown from '../../component/Form/Dropdown'
+import DateInput from '../../component/Form/DateInput'
+import DefaultButton from '../../component/Buttons/DefaultButton'
+import Toast from '../../component/Toast/Toast'
 
 const PatientSettings = () => {
     const token = localStorage.getItem('token')
@@ -21,28 +26,49 @@ const PatientSettings = () => {
             })
             if (res.data.success === true) {
                 setPatient(res.data.result)
+                setValues({
+                    nic: res.data.result.nic || "",
+                    fname: res.data.result.fname || "",
+                    mname: res.data.result.mname || "",
+                    lname: res.data.result.lname || "",
+                    address: res.data.result.address || "",
+                    mobile: res.data.result.mobile || "",
+                    gender: (res.data.result.gender || "").trim().toLowerCase(),
+                    dob: res.data.result.dob ? res.data.result.dob.split("T")[0] : "",
+                });
             }
         }
 
         if (token) fetchpatientdata()
     }, [token])
 
-    const { values, handleChange } = useForm({
+    const { values, handleChange, setValues } = useForm({
         nic: '',
         fname: '',
         mname: '',
         lname: '',
         address: '',
         mobile: '',
+        gender: '',
         dob: '',
-    })
+    });
 
     const headleUpdatePatientData = async (e) => {
         e.preventDefault()
         setLoading(true)
 
         try {
-            const res = await API.patch('patient/update-my-data', values, {
+            const payload = {
+                nic: values.nic || patient?.nic,
+                fname: values.fname || patient?.fname,
+                mname: values.mname || patient?.mname,
+                lname: values.lname || patient?.lname,
+                address: values.address || patient?.address,
+                mobile: values.mobile || patient?.mobile,
+                gender: values.gender || patient?.gender,
+                dob: values.dob || (patient?.dob ? patient.dob.split("T")[0] : ""),
+            };
+            const res = await API.patch('patient/update-patient-data', payload, {
                 headers: {
                     Authorization: `Bearer ${token}`,
                 }
@@ -80,6 +106,15 @@ const PatientSettings = () => {
 
     return (
         <div className='mb-8'>
+            {toast && (
+                <div className="fixed top-6 right-6 z-50">
+                    <Toast
+                        success={toast.success}
+                        message={toast.message}
+                        onClose={() => setToast(null)}
+                    />
+                </div>
+            )}
             <div className="md:flex justify-between">
                 <div className="md:w-1/2 rounded-3xl bg-white border border-slate-200 overflow-hidden">
                     <div className="relative bg-gradient-to-r from-slate-900 via-indigo-800 to-blue-600 px-8 py-10">
@@ -106,9 +141,9 @@ const PatientSettings = () => {
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="md:grid grid-cols-3 gap-4">
 
-                            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 transition-all duration-300 hover:shadow-lg hover:border-indigo-400">
+                            <div className="md:mb-0 mb-4 rounded-2xl bg-slate-50 border border-slate-200 p-5 transition-all duration-300 hover:shadow-lg hover:border-indigo-400">
                                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
                                     NIC
                                 </p>
@@ -126,11 +161,21 @@ const PatientSettings = () => {
                                 </p>
                             </div>
 
+
+                            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 transition-all duration-300 hover:shadow-lg hover:border-indigo-400">
+                                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                                    Gender
+                                </p>
+                                <p className="mt-2 text-lg font-bold text-slate-800">
+                                    {patient?.gender || "-"}
+                                </p>
+                            </div>
+
                         </div>
 
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="md:grid grid-cols-3 gap-4">
 
-                            <div className="rounded-2xl bg-slate-50 p-5 border border-slate-200">
+                            <div className="md:mb-0 mb-4 rounded-2xl bg-slate-50 p-5 border border-slate-200">
                                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
                                     First Name
                                 </p>
@@ -139,7 +184,7 @@ const PatientSettings = () => {
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl bg-slate-50 p-5 border border-slate-200">
+                            <div className="md:mb-0 mb-4 rounded-2xl bg-slate-50 p-5 border border-slate-200">
                                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
                                     Middle Name
                                 </p>
@@ -180,7 +225,101 @@ const PatientSettings = () => {
                     </div>
                 </div>
                 <div className="bg-white md:w-1/2 p-4 rounded md:ml-4 md:mt-0 mt-4">
-                    Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptatem pariatur fugit doloremque quis voluptates fuga obcaecati tenetur asperiores tempora rerum corporis aperiam molestias provident tempore, animi vel. Error, porro reprehenderit.
+                    <div className="mb-4">
+                        <h1 className="text-lg font-bold text-gray-500">
+                            Patient Information
+                        </h1>
+                    </div>
+                    <form onSubmit={headleUpdatePatientData} method="post">
+                        <div className="md:flex justify-between">
+                            <div className="md:w-1/2 p-2">
+                                <DefaultInput
+                                    label={"Enter NIC Number"}
+                                    name={'nic'}
+                                    value={values.nic}
+                                    placeholder={"NIC Number"}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                            <div className="md:w-1/2 p-2">
+                                <DefaultInput
+                                    label={"Enter First Name"}
+                                    name={'fname'}
+                                    value={values.fname}
+                                    placeholder={"John"}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                        </div>
+                        <div className="md:flex justify-between">
+                            <div className="md:w-1/2 p-2">
+                                <DefaultInput
+                                    label={"Enter Middle Number"}
+                                    name={'mname'}
+                                    value={values.mname}
+                                    placeholder={"Middle Name"}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                            <div className="md:w-1/2 p-2">
+                                <DefaultInput
+                                    label={"Enter Last Name"}
+                                    name={'lname'}
+                                    value={values.lname}
+                                    placeholder={"Last Name"}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                        </div>
+                        <div className="">
+                            <TextAreaInput
+                                label={"Enter Address"}
+                                name={'address'}
+                                value={values.address}
+                                placeholder='88, Cross Street, You City'
+                                onChange={handleChange}
+                            />
+                        </div>
+                        <div className="md:flex justify-between">
+                            <div className="md:w-1/2 p-2">
+                                <DefaultInput
+                                    label={"Enter Mobile Number"}
+                                    name={'mobile'}
+                                    value={values.mobile}
+                                    placeholder={"+94 07XXXXXXXX"}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                            <div className="md:w-1/2 p-2">
+                                <Dropdown
+                                    label="Select Gender"
+                                    name="gender"
+                                    value={values.gender}
+                                    onChange={handleChange}
+                                    options={[
+                                        { label: "Male", value: "male" },
+                                        { label: "Female", value: "female" },
+                                        { label: "Other", value: "other" }
+                                    ]}
+                                />
+                            </div>
+                        </div>
+                        <div className="">
+                            <DateInput
+                                label={"Enter Date of Birth"}
+                                name="dob"
+                                value={values.dob}
+                                onChange={handleChange}
+                            />
+                        </div>
+
+                        <div className="">
+                            <DefaultButton
+                                type='submit'
+                                label={loading ? 'Updating Information' : 'Update Information'}
+                            />
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>

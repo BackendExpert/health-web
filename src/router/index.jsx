@@ -11,6 +11,8 @@ import Users from '../pages/Dashboard/Users/Users'
 import VIewUser from '../pages/Dashboard/Users/VIewUser'
 import Roles from '../pages/Dashboard/Roles/Roles'
 import Settings from '../pages/Settings/Settings'
+import Patients from '../pages/Dashboard/Patients/Patients'
+import ViewPatient from '../pages/Dashboard/Patients/ViewPatient'
 
 
 function App() {
@@ -33,6 +35,11 @@ function App() {
                     <Route path='users' element={<PrivateRoute roles={['super_admin', 'admin', 'staff']} ><Users /></PrivateRoute>} />
                     <Route path='user/:id' element={<PrivateRoute roles={['super_admin', 'admin', 'staff']} ><VIewUser /></PrivateRoute>} />
                     <Route path='roles' element={<PrivateRoute roles={['super_admin', 'admin', 'staff']} ><Roles /></PrivateRoute>} />
+                    
+                    <Route path='patients' element={<PrivateRoute roles={['super_admin', 'admin', 'doctor', 'staff']} ><Patients /></PrivateRoute>} />
+                    <Route path='view-patient/:id' element={<PrivateRoute roles={['super_admin', 'admin', 'doctor', 'staff']} ><ViewPatient /></PrivateRoute>} />
+                    
+                
                 </Route>
 
 

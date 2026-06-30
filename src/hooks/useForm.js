@@ -10,7 +10,12 @@ const useForm = (initialValues = {}) => {
 
     const resetForm = () => setValues(initialValues);
 
-    return { values, handleChange, resetForm };
+    return {
+        values,
+        handleChange,
+        resetForm,
+        setValues,
+    };
 };
 
 export default useForm;
